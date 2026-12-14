@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ana Crochet | Amigurumis y Bolsos Tejidos a Mano</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Lora (Serif elegante) y Nunito (Sans-serif cálida) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Configuración de colores y fuentes en Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        crema: '#FDFBF7',
+                        lino: '#F5EFE6',
+                        terracota: '#D47A6A',
+                        terracotaDark: '#B86152',
+                        rosaPalo: '#E8B4B8',
+                        salvia: '#8FA998',
+                        salviaDark: '#738E7C',
+                        marron: '#3E3632',
+                        marronSuave: '#6D615B'
+                    },
+                    fontFamily: {
+                        serif: ['Lora', 'serif'],
+                        sans: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Textura sutil de tejido/lino en el fondo general */
+        body {
+            background-color: #FDFBF7;
+            color: #3E3632;
+            font-family: 'Nunito', sans-serif;
+            background-image: 
+                radial-gradient(rgba(212, 122, 106, 0.08) 1px, transparent 0),
+                radial-gradient(rgba(143, 169, 152, 0.08) 1px, transparent 0);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-serif {
+            font-family: 'Lora', serif;
+        }
+
+        /* Estilo de puntada de crochet para botones y tarjetas */
+        .stitch-btn {
+            position: relative;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .stitch-btn::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1.5px dashed rgba(255, 255, 255, 0.75);
+            border-radius: inherit;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .stitch-btn-outline::after {
+            border: 1.5px dashed rgba(212, 122, 106, 0.6);
+        }
+
+        /* Efecto hover que simula el estiramiento elástico de la lana */
+        .stitch-btn:hover {
+            transform: scale(1.03, 0.98);
+        }
+
+        .stitch-btn:active {
+            transform: scale(0.97, 1.02);
+        }
+
+        /* Tarjetas con borde tipo costura */
+        .crochet-card {
+            background: #FFFFFF;
+            border: 1px solid #EAE0D5;
+            box-shadow: 0 10px 25px -5px rgba(62, 54, 50, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .crochet-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 35px -8px rgba(212, 122, 106, 0.16);
+        }
+
+        /* Animación de flotación suave para ovillos decorativos */
+        @keyframes floatYarn {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(6deg); }
+        }
+
+        @keyframes floatYarnReverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(10px) rotate(-6deg); }
+        }
+
+        .animate-yarn-slow { animation: floatYarn 6s ease-in-out infinite; }
+        .animate-yarn-reverse { animation: floatYarnReverse 7s ease-in-out infinite; }
+
+        /* Canvas del rastro de estambre interactivo */
+        #yarn-cursor-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Etiqueta colgante artesanal (Hang Tag) */
+        .handmade-tag {
+            position: relative;
+            background: #F5EFE6;
+            border: 1px dashed #D47A6A;
+        }
+        .handmade-tag::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #D47A6A;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        /* Transiciones suaves para modal */
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+            transition: opacity 0.3s ease;
+        }
+
+        /* Indicadores visuales cuando el Modo Edición está activo */
+        body.edit-mode-active .editable-highlight {
+            outline: 2px dashed #D47A6A;
+            outline-offset: 4px;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rosaPalo selection:text-marron">
+
+    <!-- Canvas interactivo: Hilo sutil que sigue el movimiento del cursor -->
+    <canvas id="yarn-cursor-canvas"></canvas>
+
+    <!-- =================================================================
+         BARRA FLOTANTE DEL MODO EDICIÓN (SOLO VISIBLE AL ACTIVAR EDICIÓN)
+    ================================================================== -->
+    <div id="edit-toolbar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-3xl bg-marron text-crema px-5 py-3.5 rounded-3xl shadow-2xl border-2 border-dashed border-rosaPalo flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3 text-center sm:text-left">
+            <span class="w-3 h-3 rounded-full bg-terracota animate-ping shrink-0"></span>
+            <div>
+                <p class="font-bold text-sm text-rosaPalo">Modo Edición Activo</p>
+                <p class="text-xs text-crema/80">Sube tus fotos reales, edita textos/precios y descarga tu web lista.</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+            <button onclick="exportUpdatedHTML()" class="bg-salvia hover:bg-salviaDark text-white font-bold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 shadow transition" title="Descarga el archivo index.html con tus fotos ya incrustadas">
+                <i class="fa-solid fa-download"></i>
+                <span>Descargar HTML</span>
+            </button>
+            <button onclick="resetAllChanges()" class="bg-crema/15 hover:bg-terracota text-crema font-semibold px-3.5 py-2 rounded-full text-xs transition" title="Volver a las imágenes iniciales">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Restaurar</span>
+            </button>
+            <button onclick="toggleEditMode()" class="bg-terracota hover:bg-terracotaDark text-white font-bold px-4 py-2 rounded-full text-xs transition">
+                Listo
+            </button>
+        </div>
+    </div>
+
+    <!-- Notificación Toast (Sustituye cualquier alert) -->
+    <div id="toast-notification" class="fixed top-24 right-4 z-50 hidden max-w-sm bg-marron text-crema px-5 py-3.5 rounded-2xl shadow-xl border border-dashed border-salvia items-center gap-3 text-sm font-semibold">
+        <i class="fa-solid fa-circle-check text-salvia text-lg"></i>
+        <span id="toast-message">Cambios guardados en tu navegador.</span>
+    </div>
+
+    <!-- =================================================================
+         NAVEGACIÓN SUPERIOR
+    ================================================================== -->
+    <header class="sticky top-0 z-30 bg-crema/90 backdrop-blur-md border-b border-dashed border-terracota/30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                
+                <!-- Logo Ana Crochet con SVG de ovillo y aguja -->
+                <a href="#inicio" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-2xl bg-lino border border-dashed border-terracota flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform">
+                        <svg class="w-7 h-7 text-terracota" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="30" cy="34" r="18" fill="#E8B4B8" fill-opacity="0.35"/>
+                            <path d="M16 26C24 22 36 22 44 28"/>
+                            <path d="M13 35C23 30 37 31 47 37"/>
+                            <path d="M17 44C25 40 35 41 42 46"/>
+                            <path d="M24 17C20 27 21 39 27 50"/>
+                            <path d="M12 52L52 12" stroke="#3E3632" stroke-width="3.2"/>
+                            <path d="M52 12C54 10 56 12 54 15" stroke="#3E3632" stroke-width="3"/>
+                            <path d="M46 42C52 45 55 52 60 50" stroke="#D47A6A"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-serif text-2xl font-bold tracking-tight text-marron block leading-none">Ana Crochet</span>
+                        <span class="text-xs text-terracota font-semibold tracking-widest uppercase">Amigurumis & Bolsos</span>
+                    </div>
+                </a>
+
+                <!-- Enlaces de navegación (Escritorio) -->
+                <nav class="hidden md:flex items-center gap-7 font-semibold text-marronSuave">
+                    <a href="#inicio" class="hover:text-terracota transition-colors">Inicio</a>
+                    <a href="#catalogo" class="hover:text-terracota transition-colors">Catálogo</a>
+                    <a href="#sobre-ana" class="hover:text-terracota transition-colors">Mi Historia</a>
+                    <a href="#personalizados" class="hover:text-terracota transition-colors">Encargos</a>
+                </nav>
+
+                <!-- Botones CTA, Modo Edición y Menú Móvil -->
+                <div class="flex items-center gap-2.5">
+                    <!-- Botón para activar Modo Edición de Fotos y Precios -->
+                    <button id="toggle-edit-btn" onclick="toggleEditMode()" class="inline-flex items-center gap-1.5 bg-lino hover:bg-rosaPalo/40 text-marron font-bold px-3.5 py-2.5 rounded-full border border-dashed border-terracota/60 text-xs sm:text-sm transition" title="Subir tus fotos reales y editar precios">
+                        <i class="fa-solid fa-camera-retro text-terracota"></i>
+                        <span class="hidden sm:inline">Editar Fotos</span>
+                    </button>
+
+                    <a href="#personalizados" class="hidden sm:inline-flex items-center gap-2 bg-terracota hover:bg-terracotaDark text-white font-semibold px-5 py-2.5 rounded-full shadow-md stitch-btn text-sm">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>Cotizar</span>
+                    </a>
+                    
+                    <!-- Botón Hamburguesa Móvil -->
+                    <button id="mobile-menu-btn" aria-label="Abrir menú" class="md:hidden p-2.5 rounded-xl bg-lino text-marron hover:bg-rosaPalo/30 transition">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú desplegable Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-crema border-b border-dashed border-terracota/30 px-6 py-4 space-y-3">
+            <a href="#inicio" class="block py-2 font-semibold text-marron hover:text-terracota">Inicio</a>
+            <a href="#catalogo" class="block py-2 font-semibold text-marron hover:text-terracota">Catálogo de Amigurumis y Bolsos</a>
+            <a href="#sobre-ana" class="block py-2 font-semibold text-marron hover:text-terracota">Sobre Ana y Materiales</a>
+            <a href="#personalizados" class="block py-2 font-semibold text-terracota">Hacer Encargo Personalizado</a>
+            <button onclick="toggleEditMode(); mobileMenu.classList.add('hidden');" class="w-full text-left py-2 font-bold text-salviaDark flex items-center gap-2">
+                <i class="fa-solid fa-camera-retro"></i> Activar Modo Edición (Subir mis fotos)
+            </button>
+        </div>
+    </header>
+
+    <!-- =================================================================
+         HERO SECTION (PORTADA)
+    ================================================================== -->
+    <section id="inicio" class="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden">
+        
+        <!-- Ovillos de lana decorativos flotantes (SVG) -->
+        <div class="hidden lg:block absolute top-12 left-8 opacity-60 animate-yarn-slow pointer-events-none">
+            <svg class="w-24 h-24 text-salvia" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="50" cy="50" r="35" fill="#8FA998" fill-opacity="0.15"/>
+                <path d="M22 38C38 30 62 30 78 40"/>
+                <path d="M16 52C36 44 64 45 84 55"/>
+                <path d="M25 68C42 60 58 62 74 70"/>
+                <path d="M40 18C32 38 34 62 45 82"/>
+                <path d="M80 65C88 72 95 68 98 78" stroke-dasharray="4 4"/>
+            </svg>
+        </div>
+
+        <div class="hidden lg:block absolute bottom-16 right-10 opacity-60 animate-yarn-reverse pointer-events-none">
+            <svg class="w-28 h-28 text-terracota" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="50" cy="50" r="32" fill="#E8B4B8" fill-opacity="0.25"/>
+                <path d="M25 35C40 28 60 28 75 38"/>
+                <path d="M20 50C38 42 62 43 80 53"/>
+                <path d="M28 65C43 58 57 60 72 67"/>
+                <path d="M58 20C65 40 63 60 52 80"/>
+            </svg>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Columna de Texto -->
+                <div class="lg:col-span-6 text-center lg:text-left space-y-6">
+                    <div class="inline-flex items-center px-4 py-1.5 rounded-full handmade-tag text-sm font-semibold text-marron">
+                        100% Tejido a mano punto por punto
+                    </div>
+                    
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-marron leading-tight">
+                        Amigurumis y bolsos tejidos con <span class="text-terracota italic">amor</span>
+                    </h1>
+                    
+                    <p class="text-lg text-marronSuave leading-relaxed max-w-xl mx-auto lg:mx-0">
+                        En <strong>Ana Crochet</strong> damos vida a tiernos amigurumis personalizados y bolsos artesanales únicos, tejidos a mano con hilos suaves de la mejor calidad.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2">
+                        <a href="#catalogo" class="bg-terracota hover:bg-terracotaDark text-white font-bold px-8 py-4 rounded-full shadow-lg stitch-btn text-center">
+                            Ver Amigurumis y Bolsos
+                        </a>
+                        <a href="#personalizados" class="bg-lino hover:bg-rosaPalo/30 text-marron font-bold px-8 py-4 rounded-full border border-terracota/40 stitch-btn stitch-btn-outline text-center">
+                            Pedir Diseño a Medida
+                        </a>
+                    </div>
+
+                    <!-- Pequeños indicadores de confianza -->
+                    <div class="pt-6 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-sm font-semibold text-marronSuave border-t border-dashed border-marron/15">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-leaf text-salvia"></i> Hilo 100% Algodón</span>
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-heart text-terracota"></i> Piezas Únicas</span>
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-gift text-rosaPalo"></i> Envíos Nacionales</span>
+                    </div>
+                </div>
+
+                <!-- Columna de Imagen Principal con Marco Tejido y Botón de Edición -->
+                <div class="lg:col-span-6 relative">
+                    <div class="relative mx-auto max-w-md lg:max-w-full">
+                        <div class="absolute -inset-3 bg-rosaPalo/35 rounded-[2.5rem] rotate-3 border-2 border-dashed border-terracota/40"></div>
+                        <div class="absolute -inset-3 bg-salvia/25 rounded-[2.5rem] -rotate-2"></div>
+                        
+                        <div class="relative rounded-[2rem] overflow-hidden shadow-xl border-4 border-white bg-lino aspect-[4/3]">
+                            <img 
+                                id="hero-main-image"
+                                src="https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?auto=format&fit=crop&w=1000&q=80" 
+                                alt="Amigurumis y bolsos tejidos a mano por Ana Crochet" 
+                                class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                                onerror="this.src='https://placehold.co/800x600/F5EFE6/3E3632?text=Ana+Crochet+Tejidos'"
+                            >
+
+                            <!-- Botón para cambiar foto de portada (Visible en Modo Edición) -->
+                            <label class="edit-only-control hidden absolute inset-0 bg-marron/55 backdrop-blur-[2px] flex flex-col items-center justify-center text-white cursor-pointer hover:bg-marron/65 transition p-4 text-center">
+                                <div class="w-14 h-14 rounded-full bg-terracota flex items-center justify-center text-2xl mb-2 shadow-lg">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <span class="font-bold text-base">Cambiar Foto de Portada</span>
+                                <span class="text-xs text-crema/85 mt-1">Toca para subir una foto desde tu teléfono o PC</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, 'hero')">
+                            </label>
+                        </div>
+
+                        <!-- Insignia flotante artesanal -->
+                        <div class="absolute -bottom-5 -left-4 sm:left-6 bg-white px-5 py-3 rounded-2xl shadow-lg border border-dashed border-salvia flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-salvia/20 text-salviaDark flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-sparkles"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-marronSuave font-semibold">Hecho lento, con calma</p>
+                                <p class="font-serif font-bold text-marron text-sm">Amigurumis & Bolsos</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Hilo SVG animado que se dibuja al hacer scroll -->
+        <div class="max-w-4xl mx-auto px-4 mt-14">
+            <svg id="scroll-yarn-svg" class="w-full h-16 overflow-visible" viewBox="0 0 800 60" fill="none">
+                <path d="M 10 30 Q 200 5, 400 30 T 790 30" stroke="#E8B4B8" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+                <path id="scroll-yarn-path" d="M 10 30 Q 200 5, 400 30 T 790 30" stroke="#D47A6A" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- =================================================================
+         SEPARADOR ONDA "PUNTO CONCHA" (SHELL STITCH SVG)
+    ================================================================== -->
+    <div class="w-full overflow-hidden leading-none text-lino">
+        <svg class="w-full h-8 sm:h-12" viewBox="0 0 1200 60" preserveAspectRatio="none">
+            <path d="M0,60 L0,30 Q30,0 60,30 Q90,0 120,30 Q150,0 180,30 Q210,0 240,30 Q270,0 300,30 Q330,0 360,30 Q390,0 420,30 Q450,0 480,30 Q510,0 540,30 Q570,0 600,30 Q630,0 660,30 Q690,0 720,30 Q750,0 780,30 Q810,0 840,30 Q870,0 900,30 Q930,0 960,30 Q990,0 1020,30 Q1050,0 1080,30 Q1110,0 1140,30 Q1170,0 1200,30 L1200,60 Z" fill="currentColor"/>
+        </svg>
+    </div>
+
+    <!-- =================================================================
+         CATÁLOGO DE AMIGURUMIS Y BOLSOS (RENDERIZADO DINÁMICAMENTE)
+    ================================================================== -->
+    <section id="catalogo" class="bg-lino py-20 relative">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Encabezado de Sección -->
+            <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+                <span class="text-terracota font-bold tracking-widest uppercase text-xs">Nuestras Colecciones</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-marron">Amigurumis y Bolsos Tejidos</h2>
+                <p class="text-marronSuave">
+                    Explora nuestras creaciones artesanales. Haz clic en el ojo o en la foto para ver más ángulos de cada pieza.
+                </p>
+            </div>
+
+            <!-- Filtros Interactivos por Categoría -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12" id="category-filters">
+                <button data-filter="todos" class="filter-btn active bg-terracota text-white font-semibold px-6 py-2.5 rounded-full shadow-sm stitch-btn text-sm">
+                    Todos los Tejidos
+                </button>
+                <button data-filter="amigurumis" class="filter-btn bg-crema hover:bg-rosaPalo/30 text-marron font-semibold px-6 py-2.5 rounded-full border border-terracota/30 text-sm transition">
+                    🧸 Amigurumis
+                </button>
+                <button data-filter="bolsos" class="filter-btn bg-crema hover:bg-rosaPalo/30 text-marron font-semibold px-6 py-2.5 rounded-full border border-terracota/30 text-sm transition">
+                    👜 Bolsos y Ramos
+                </button>
+                <button data-filter="especiales" class="filter-btn bg-crema hover:bg-rosaPalo/30 text-marron font-semibold px-6 py-2.5 rounded-full border border-terracota/30 text-sm transition">
+                    🌸 Llaveros y Detalles
+                </button>
+            </div>
+
+            <!-- Cuadrícula de Productos (Se llena desde JS para permitir edición en tiempo real) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="products-grid">
+                <!-- Tarjetas generadas dinámicamente -->
+            </div>
+
+            <!-- Botón para agregar nuevo producto en Modo Edición -->
+            <div id="add-product-wrapper" class="hidden mt-12 text-center">
+                <button onclick="addNewProduct()" class="bg-salvia hover:bg-salviaDark text-white font-bold px-8 py-4 rounded-full shadow-lg stitch-btn inline-flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Agregar Nuevo Amigurumi o Bolso</span>
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =================================================================
+         SEPARADOR ONDA INVERTIDA "PUNTO CONCHA"
+    ================================================================== -->
+    <div class="w-full overflow-hidden leading-none text-lino rotate-180">
+        <svg class="w-full h-8 sm:h-12" viewBox="0 0 1200 60" preserveAspectRatio="none">
+            <path d="M0,60 L0,30 Q30,0 60,30 Q90,0 120,30 Q150,0 180,30 Q210,0 240,30 Q270,0 300,30 Q330,0 360,30 Q390,0 420,30 Q450,0 480,30 Q510,0 540,30 Q570,0 600,30 Q630,0 660,30 Q690,0 720,30 Q750,0 780,30 Q810,0 840,30 Q870,0 900,30 Q930,0 960,30 Q990,0 1020,30 Q1050,0 1080,30 Q1110,0 1140,30 Q1170,0 1200,30 L1200,60 Z" fill="currentColor"/>
+        </svg>
+    </div>
+
+    <!-- =================================================================
+         SECCIÓN SOBRE ANA & EL PROCESO ARTESANAL
+    ================================================================== -->
+    <section id="sobre-ana" class="py-20 relative">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Imagen de manos tejiendo / Foto de Ana -->
+                <div class="lg:col-span-5 relative">
+                    <div class="relative rounded-[2.5rem] overflow-hidden border-4 border-white shadow-xl aspect-[4/5] bg-lino">
+                        <img 
+                            id="about-ana-image"
+                            src="https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&w=800&q=80" 
+                            alt="Ana tejiendo amigurumis y bolsos a mano" 
+                            class="w-full h-full object-cover"
+                            onerror="this.src='https://placehold.co/600x750/F5EFE6/3E3632?text=Sobre+Ana+Crochet'"
+                        >
+
+                        <!-- Botón para cambiar foto de Sobre Ana (Visible en Modo Edición) -->
+                        <label class="edit-only-control hidden absolute inset-0 bg-marron/55 backdrop-blur-[2px] flex flex-col items-center justify-center text-white cursor-pointer hover:bg-marron/65 transition p-4 text-center">
+                            <div class="w-14 h-14 rounded-full bg-terracota flex items-center justify-center text-2xl mb-2 shadow-lg">
+                                <i class="fa-solid fa-camera"></i>
+                            </div>
+                            <span class="font-bold text-base">Cambiar Foto de Taller / Ana</span>
+                            <span class="text-xs text-crema/85 mt-1">Sube una foto tuya o de tu taller tejiendo</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, 'about')">
+                        </label>
+                    </div>
+                    <!-- Detalle de costura SVG decorativo -->
+                    <svg class="w-24 h-24 text-terracota absolute -bottom-6 -right-4 rotate-12 pointer-events-none" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="50" cy="50" r="42" stroke-dasharray="6 4" fill="#FDFBF7"/>
+                        <text x="50" y="46" text-anchor="middle" fill="#3E3632" stroke="none" font-family="Lora" font-size="11" font-weight="bold">HECHO A</text>
+                        <text x="50" y="62" text-anchor="middle" fill="#D47A6A" stroke="none" font-family="Lora" font-size="12" font-weight="bold">MANO</text>
+                    </svg>
+                </div>
+
+                <!-- Historia y 3 Pilares -->
+                <div class="lg:col-span-7 space-y-6">
+                    <span class="text-terracota font-bold tracking-widest uppercase text-xs">Detrás de cada hebra</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-marron leading-snug">
+                        Hola, soy Ana. Tejo amigurumis y bolsos que cuentan historias.
+                    </h2>
+                    <p class="text-marronSuave leading-relaxed text-base sm:text-lg">
+                        En <strong>Ana Crochet</strong> cada puntada nace de la paciencia y el amor por lo artesanal. Me especializo en crear amigurumis llenos de expresión y bolsos tejidos resistentes, funcionales y con estilo único.
+                    </p>
+                    <p class="text-marronSuave leading-relaxed">
+                        Trabajo con hilazas de algodón 100%, trapillo de alta calidad y accesorios seleccionados cuidadosamente para que cada pieza sea un regalo inolvidable o tu compañero favorito del día a día.
+                    </p>
+
+                    <!-- 3 Pilares -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4">
+                        <div class="bg-white p-5 rounded-2xl border border-dashed border-salvia/60 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-salvia/20 text-salviaDark flex items-center justify-center mb-3 text-lg">
+                                <i class="fa-solid fa-seedling"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-marron text-base">Hilos Seguros</h3>
+                            <p class="text-xs text-marronSuave mt-1">Algodón hipoalergénico y ojitos de seguridad para niños.</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-dashed border-terracota/50 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-terracota/15 text-terracota flex items-center justify-center mb-3 text-lg">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-marron text-base">Bolsos Firmes</h3>
+                            <p class="text-xs text-marronSuave mt-1">Tejidos tupidos con excelentes acabados y asas duraderas.</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-dashed border-rosaPalo/80 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-rosaPalo/30 text-marron flex items-center justify-center mb-3 text-lg">
+                                <i class="fa-solid fa-palette"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-marron text-base">Personalizados</h3>
+                            <p class="text-xs text-marronSuave mt-1">Elige los colores de tu bolso o el personaje de tu amigurumi.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =================================================================
+         SECCIÓN DE PEDIDOS PERSONALIZADOS (ENCARGOS A MEDIDA)
+    ================================================================== -->
+    <section id="personalizados" class="py-20 bg-lino/80 border-t border-dashed border-terracota/30">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-[2.5rem] p-8 sm:p-12 shadow-xl border-2 border-dashed border-terracota/40 relative overflow-hidden">
+                
+                <div class="text-center max-w-xl mx-auto mb-8 space-y-2">
+                    <span class="inline-block px-3 py-1 rounded-full bg-rosaPalo/30 text-marron text-xs font-bold uppercase tracking-wider">
+                        Taller Creativo
+                    </span>
+                    <h2 class="text-3xl font-bold text-marron">¿Quieres un Amigurumi o Bolso a medida?</h2>
+                    <p class="text-sm sm:text-base text-marronSuave">
+                        Cuéntame tu idea, elige los tonos que te gustan y envíame tu solicitud directo a mi WhatsApp.
+                    </p>
+                </div>
+
+                <form id="custom-order-form" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label for="client-name" class="block text-sm font-bold text-marron mb-2">Tu Nombre</label>
+                            <input type="text" id="client-name" required placeholder="Ej. Laura Martínez" 
+                                class="w-full px-4 py-3 rounded-2xl bg-crema border border-marron/20 focus:border-terracota focus:outline-none text-marron">
+                        </div>
+
+                        <div>
+                            <label for="piece-type" class="block text-sm font-bold text-marron mb-2">¿Qué deseas encargar?</label>
+                            <select id="piece-type" class="w-full px-4 py-3 rounded-2xl bg-crema border border-marron/20 focus:border-terracota focus:outline-none text-marron">
+                                <option value="Amigurumi personalizado">🧸 Amigurumi personalizado</option>
+                                <option value="Bolso o Cartera tejida a crochet">👜 Bolso o Cartera tejida</option>
+                                <option value="Muñeco personalizado (retrato / mascota)">🐶 Muñeco de mascota o personaje</option>
+                                <option value="Llavero o recordatorio tejido">🌸 Llaveros o recordatorios</option>
+                                <option value="Set de regalo para bebé">🍼 Set de regalo para bebé</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Selector Visual de Paleta de Colores -->
+                    <div>
+                        <label class="block text-sm font-bold text-marron mb-2">Paleta de colores deseada:</label>
+                        <div class="flex flex-wrap gap-3" id="color-swatches">
+                            <button type="button" data-color="Crema y Terracota" class="color-chip active flex items-center gap-2 px-4 py-2 rounded-full border-2 border-terracota bg-crema text-xs font-bold text-marron">
+                                <span class="w-4 h-4 rounded-full bg-[#D47A6A] border border-white"></span> Crema y Terracota
+                            </button>
+                            <button type="button" data-color="Tonos Pastel (Rosa y Lila)" class="color-chip flex items-center gap-2 px-4 py-2 rounded-full border border-marron/20 bg-crema text-xs font-bold text-marron">
+                                <span class="w-4 h-4 rounded-full bg-[#E8B4B8] border border-white"></span> Pasteles Suaves
+                            </button>
+                            <button type="button" data-color="Verde Salvia y Beige" class="color-chip flex items-center gap-2 px-4 py-2 rounded-full border border-marron/20 bg-crema text-xs font-bold text-marron">
+                                <span class="w-4 h-4 rounded-full bg-[#8FA998] border border-white"></span> Salvia y Beige
+                            </button>
+                            <button type="button" data-color="Colores a definir por chat" class="color-chip flex items-center gap-2 px-4 py-2 rounded-full border border-marron/20 bg-crema text-xs font-bold text-marron">
+                                <span class="w-4 h-4 rounded-full bg-gradient-to-r from-amber-300 via-rose-300 to-teal-300"></span> Otros tonos
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="order-details" class="block text-sm font-bold text-marron mb-2">Detalles de tu pedido (tamaño, fecha especial, idea)</label>
+                        <textarea id="order-details" rows="3" required placeholder="Hola Ana, me gustaría cotizar un bolso tote tejido en tonos tierra o un amigurumi de..." 
+                            class="w-full px-4 py-3 rounded-2xl bg-crema border border-marron/20 focus:border-terracota focus:outline-none text-marron"></textarea>
+                    </div>
+
+                    <div class="text-center pt-2">
+                        <button type="submit" class="w-full sm:w-auto bg-terracota hover:bg-terracotaDark text-white font-bold px-10 py-4 rounded-full shadow-lg stitch-btn inline-flex items-center justify-center gap-3 text-base">
+                            <i class="fa-brands fa-whatsapp text-xl"></i>
+                            <span>Cotizar por WhatsApp</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div id="form-feedback" class="hidden mt-6 p-4 rounded-2xl bg-salvia/20 border border-dashed border-salvia text-center text-marron font-semibold text-sm">
+                    ¡Listo! Abriendo WhatsApp para conversar con Ana Crochet...
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =================================================================
+         PIE DE PÁGINA (FOOTER)
+    ================================================================== -->
+    <footer class="bg-marron text-crema pt-14 pb-10 relative">
+        <div class="absolute top-0 left-0 w-full border-t-2 border-dashed border-rosaPalo/40"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8 pb-10 border-b border-crema/15">
+                
+                <div class="text-center md:text-left space-y-2">
+                    <div class="flex items-center justify-center md:justify-start gap-2.5">
+                        <i class="fa-solid fa-heart text-terracota"></i>
+                        <span class="font-serif text-2xl font-bold text-crema">Ana Crochet</span>
+                    </div>
+                    <p class="text-sm text-crema/75 max-w-xs">
+                        Amigurumis y bolsos tejidos a mano punto por punto con dedicación y cariño.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-6 text-sm font-semibold text-crema/85">
+                    <a href="#inicio" class="hover:text-rosaPalo transition">Inicio</a>
+                    <a href="#catalogo" class="hover:text-rosaPalo transition">Catálogo</a>
+                    <a href="#sobre-ana" class="hover:text-rosaPalo transition">Sobre Ana</a>
+                    <a href="#personalizados" class="hover:text-rosaPalo transition">Encargos</a>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" class="w-11 h-11 rounded-full bg-crema/10 hover:bg-terracota flex items-center justify-center text-lg transition">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="TikTok" class="w-11 h-11 rounded-full bg-crema/10 hover:bg-terracota flex items-center justify-center text-lg transition">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </a>
+                    <button onclick="orderViaWhatsApp('Consulta general desde la web', '')" aria-label="WhatsApp" class="w-11 h-11 rounded-full bg-crema/10 hover:bg-salvia flex items-center justify-center text-lg transition">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-8 text-center text-xs text-crema/60 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <p>&copy; 2026 Ana Crochet. Todos los derechos reservados.</p>
+                <p>WhatsApp directo: +57 317 484 8302 🧶</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =================================================================
+         MODAL DE VISTA RÁPIDA CON GALERÍA DE MÚLTIPLES FOTOS POR PRODUCTO
+    ================================================================== -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-marron/65 modal-backdrop">
+        <div class="bg-crema rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border-2 border-dashed border-terracota relative">
+            
+            <!-- Botón cerrar -->
+            <button onclick="closeProductModal()" aria-label="Cerrar ventana" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white text-marron hover:bg-terracota hover:text-white shadow-md flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <!-- Columna de Fotos (Imagen principal + Miniaturas) -->
+                <div class="bg-lino p-4 sm:p-6 flex flex-col justify-between gap-4">
+                    <div class="relative aspect-square rounded-2xl overflow-hidden bg-white shadow-sm border border-marron/10">
+                        <img id="modal-main-img" src="" alt="Detalle producto Ana Crochet" class="w-full h-full object-cover transition-all duration-300">
+                    </div>
+
+                    <!-- Tira de miniaturas (Múltiples fotos por producto) -->
+                    <div id="modal-thumbnails" class="flex items-center gap-2.5 overflow-x-auto pb-1">
+                        <!-- Miniaturas generadas dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Columna de Información y Pedido -->
+                <div class="p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div class="space-y-3">
+                        <span id="modal-category" class="handmade-tag px-3 py-1 rounded-full text-xs font-bold text-marron inline-block">Categoría</span>
+                        <h3 id="modal-title" class="font-serif text-2xl font-bold text-marron">Nombre del Producto</h3>
+                        <p id="modal-price" class="text-2xl font-bold text-terracota">$0</p>
+                        <p id="modal-desc" class="text-sm text-marronSuave leading-relaxed">Descripción detallada...</p>
+                        
+                        <div class="pt-3 text-xs text-marronSuave space-y-1.5 border-t border-dashed border-marron/15">
+                            <p><i class="fa-solid fa-check text-salvia mr-1.5"></i> Tejido 100% a mano por Ana Crochet.</p>
+                            <p><i class="fa-solid fa-check text-salvia mr-1.5"></i> Puedes pedirlo en otros colores bajo encargo.</p>
+                            <p><i class="fa-solid fa-check text-salvia mr-1.5"></i> Empaque artesanal listo para regalar.</p>
+                        </div>
+                    </div>
+
+                    <button id="modal-whatsapp-btn" class="w-full bg-salvia hover:bg-salviaDark text-white font-bold py-3.5 px-6 rounded-full shadow-md stitch-btn flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Pedir por WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL DE EDICIÓN DE PRODUCTO (SUBIR MÚLTIPLES FOTOS, EDITAR NOMBRE/PRECIO)
+    ================================================================== -->
+    <div id="product-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-marron/70 modal-backdrop">
+        <div class="bg-crema rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border-2 border-dashed border-terracota relative">
+            <button onclick="closeEditorModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white text-marron hover:bg-terracota hover:text-white shadow flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h3 class="font-serif text-2xl font-bold text-marron mb-1">Editar Pieza del Catálogo</h3>
+            <p class="text-xs text-marronSuave mb-6">Sube una o varias fotos reales desde tu galería y actualiza los datos.</p>
+
+            <form id="product-editor-form" class="space-y-4">
+                <input type="hidden" id="edit-prod-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-marron mb-1">Nombre del Producto</label>
+                        <input type="text" id="edit-prod-title" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-marron/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-marron mb-1">Precio</label>
+                        <input type="text" id="edit-prod-price" required placeholder="Ej. $65.000 COP" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-marron/20 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-marron mb-1">Categoría</label>
+                    <select id="edit-prod-category" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-marron/20 text-sm">
+                        <option value="amigurumis">🧸 Amigurumis</option>
+                        <option value="bolsos">👜 Bolsos y Carteras</option>
+                        <option value="especiales">🌸 Llaveros y Detalles</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-marron mb-1">Descripción corta</label>
+                    <textarea id="edit-prod-desc" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-marron/20 text-sm"></textarea>
+                </div>
+
+                <!-- Gestión de Fotos del Producto (Múltiples fotos) -->
+                <div class="bg-lino p-4 rounded-2xl border border-dashed border-terracota/50 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-marron">Fotos de este producto (<span id="edit-photo-count">0</span>):</span>
+                        <label class="cursor-pointer bg-terracota hover:bg-terracotaDark text-white text-xs font-bold px-3.5 py-2 rounded-full inline-flex items-center gap-1.5 shadow-sm transition">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Subir Fotos</span>
+                            <input type="file" accept="image/*" multiple class="hidden" onchange="handleProductPhotosUpload(event)">
+                        </label>
+                    </div>
+                    <p class="text-[11px] text-marronSuave">Puedes seleccionar varias fotos a la vez. La primera será la foto principal de la tarjeta.</p>
+                    
+                    <div id="edit-photos-preview" class="grid grid-cols-4 gap-2.5 pt-1">
+                        <!-- Miniaturas editables -->
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-3">
+                    <button type="button" onclick="deleteCurrentProduct()" class="text-xs font-bold text-terracotaDark hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-trash"></i> Eliminar producto
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeEditorModal()" class="px-4 py-2.5 rounded-full bg-lino text-marron text-xs font-bold">Cancelar</button>
+                        <button type="submit" class="px-6 py-2.5 rounded-full bg-salvia hover:bg-salviaDark text-white text-xs font-bold shadow">Guardar Cambios</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         JAVASCRIPT: DATOS, MODO EDICIÓN, GALERÍA Y WHATSAPP DIRECTO
+    ================================================================== -->
+    <script>
+        // NÚMERO DE WHATSAPP CONFIGURADO DIRECTAMENTE PARA ANA CROCHET
+        const WHATSAPP_NUMBER = "573174848302";
+        const STORAGE_KEY = "ana_crochet_store_v1";
+
+        // Datos iniciales por defecto (enfocados en Amigurumis y Bolsos)
+        const defaultData = {
+            heroImage: "https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?auto=format&fit=crop&w=1000&q=80",
+            aboutImage: "https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&w=800&q=80",
+            products: [
+                {
+                    id: "prod-1",
+                    title: "Conejita de Apego Lila",
+                    price: "$65.000",
+                    category: "amigurumis",
+                    desc: "Tejida en hilaza 100% algodón hipoalergénico con relleno siliconado suave y ojitos de seguridad. Mide 26 cm.",
+                    images: [
+                        "https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=800&q=80",
+                        "https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?auto=format&fit=crop&w=800&q=80"
+                    ]
+                },
+                {
+                    id: "prod-2",
+                    title: "Bolso Tote Margaritas Boho",
+                    price: "$85.000",
+                    category: "bolsos",
+                    desc: "Bolso amplio tejido a mano con motivos florales en relieve, asas reforzadas y forro interior opcional.",
+                    images: [
+                        "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80",
+                        "https://images.unsplash.com/photo-1580301762395-21ce84d00bc6?auto=format&fit=crop&w=800&q=80"
+                    ]
+                },
+                {
+                    id: "prod-3",
+                    title: "Osito Miel con Jardinera",
+                    price: "$70.000",
+                    category: "amigurumis",
+                    desc: "Tierno osito amigurumi tejido punto por punto con peto desmontable en tono verde salvia.",
+                    images: [
+                        "https://images.unsplash.com/photo-1562040506-a9b32cb51b94?auto=format&fit=crop&w=800&q=80"
+                    ]
+                },
+                {
+                    id: "prod-4",
+                    title: "Bolso Bandolera Trapillo",
+                    price: "$90.000",
+                    category: "bolsos",
+                    desc: "Cartera estructurada tejida en trapillo premium color crudo con broche metálico y correa tejida.",
+                    images: [
+                        "https://images.unsplash.com/photo-1616627561839-074385245ff6?auto=format&fit=crop&w=800&q=80"
+                    ]
+                },
+                {
+                    id: "prod-5",
+                    title: "Muñequita Personalizada",
+                    price: "$80.000",
+                    category: "amigurumis",
+                    desc: "Amigurumi inspirado en esa persona especial, con detalles bordados a mano y vestido a elección.",
+                    images: [
+                        "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=80"
+                    ]
+                },
+                {
+                    id: "prod-6",
+                    title: "Mini Llavero Amigurumi",
+                    price: "$22.000",
+                    category: "especiales",
+                    desc: "Detalle tejido ideal para decorar tu bolso o llaves. Disponible en forma de abejita, osito o flor.",
+                    images: [
+                        "https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=800&q=80"
+                    ]
+                }
+            ]
+        };
+
+        // Cargar estado guardado o usar valores iniciales
+        let storeData = loadStoreData();
+        let isEditMode = false;
+        let currentFilter = "todos";
+        let editingProductImages = [];
+
+        function loadStoreData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn("No se pudo leer localStorage:", e);
+            }
+            return JSON.parse(JSON.stringify(defaultData));
+        }
+
+        function saveStoreData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(storeData));
+                showToast("¡Cambios guardados correctamente!");
+            } catch (e) {
+                showToast("Foto aplicada. Recuerda descargar el HTML para conservar fotos muy pesadas.");
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast-notification");
+            document.getElementById("toast-message").textContent = msg;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 3500);
+        }
+
+        /**
+         * COMPRESIÓN DE IMÁGENES AL SUBIR (Optimiza fotos de celular para que carguen rápido)
+         */
+        function compressImageFile(file, maxWidth = 900, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /**
+         * RENDERIZADO DE IMÁGENES PRINCIPALES Y CATÁLOGO
+         */
+        function renderSiteContent() {
+            document.getElementById("hero-main-image").src = storeData.heroImage;
+            document.getElementById("about-ana-image").src = storeData.aboutImage;
+            renderProducts();
+        }
+
+        function getCategoryLabel(cat) {
+            if (cat === "amigurumis") return "Amigurumi";
+            if (cat === "bolsos") return "Bolso Tejido";
+            return "Detalle Tejido";
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById("products-grid");
+            grid.innerHTML = "";
+
+            const filtered = storeData.products.filter(p => currentFilter === "todos" || p.category === currentFilter);
+
+            filtered.forEach(product => {
+                const mainPhoto = (product.images && product.images.length > 0) 
+                    ? product.images[0] 
+                    : "https://placehold.co/600x600/FDFBF7/D47A6A?text=Ana+Crochet";
+                const extraPhotosCount = product.images ? product.images.length : 1;
+
+                const card = document.createElement("article");
+                card.className = "product-item crochet-card rounded-3xl overflow-hidden flex flex-col relative";
+                card.innerHTML = `
+                    <div class="relative aspect-square bg-crema overflow-hidden group cursor-pointer" onclick="openProductModal('${product.id}')">
+                        <span class="absolute top-4 left-4 z-10 handmade-tag px-3 py-1 rounded-full text-xs font-bold text-marron shadow-sm">
+                            ${getCategoryLabel(product.category)}
+                        </span>
+                        ${extraPhotosCount > 1 ? `
+                        <span class="absolute top-4 right-4 z-10 bg-marron/75 text-white px-2.5 py-1 rounded-full text-[11px] font-bold backdrop-blur-sm">
+                            <i class="fa-regular fa-images mr-1"></i>${extraPhotosCount}
+                        </span>` : ""}
+                        <img 
+                            src="${mainPhoto}" 
+                            alt="${product.title}" 
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            onerror="this.src='https://placehold.co/600x600/FDFBF7/D47A6A?text=Ana+Crochet'"
+                        >
+                        <button type="button" aria-label="Ver detalles" class="absolute bottom-4 right-4 bg-white/95 hover:bg-terracota hover:text-white text-marron w-10 h-10 rounded-full shadow-md flex items-center justify-center transition">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <!-- Botón flotante para editar este producto cuando el Modo Edición está activo -->
+                    <button type="button" onclick="openProductEditor('${product.id}')" class="edit-only-control ${isEditMode ? 'flex' : 'hidden'} absolute top-3 right-3 z-20 bg-terracota hover:bg-terracotaDark text-white font-bold px-3.5 py-2 rounded-full text-xs shadow-lg items-center gap-1.5 border-2 border-white">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Editar Foto / Precio</span>
+                    </button>
+
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex justify-between items-start gap-2">
+                                <h3 class="font-serif text-xl font-bold text-marron">${product.title}</h3>
+                                <span class="font-bold text-lg text-terracota shrink-0">${product.price}</span>
+                            </div>
+                            <p class="text-sm text-marronSuave mt-2 line-clamp-2">${product.desc}</p>
+                        </div>
+                        <div class="pt-2 flex gap-2">
+                            <button type="button" onclick="orderViaWhatsApp('${product.title.replace(/'/g, "\\'")}', '${product.price.replace(/'/g, "\\'")}')" class="flex-1 bg-salvia hover:bg-salviaDark text-white font-bold py-2.5 px-4 rounded-full text-sm stitch-btn flex items-center justify-center gap-2">
+                                <i class="fa-brands fa-whatsapp text-base"></i>
+                                <span>Pedir por WhatsApp</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /**
+         * MODO EDICIÓN: ACTIVAR / DESACTIVAR Y SUBIR IMÁGENES REALES
+         */
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const toolbar = document.getElementById("edit-toolbar");
+            const editControls = document.querySelectorAll(".edit-only-control");
+            const addWrapper = document.getElementById("add-product-wrapper");
+            const toggleBtn = document.getElementById("toggle-edit-btn");
+
+            if (isEditMode) {
+                document.body.classList.add("edit-mode-active");
+                toolbar.classList.remove("hidden");
+                addWrapper.classList.remove("hidden");
+                toggleBtn.classList.add("bg-terracota", "text-white");
+                toggleBtn.classList.remove("bg-lino", "text-marron");
+                editControls.forEach(el => {
+                    el.classList.remove("hidden");
+                    el.classList.add("flex");
+                });
+                showToast("Modo Edición activado: toca cualquier foto o botón 'Editar' para subir tus trabajos.");
+            } else {
+                document.body.classList.remove("edit-mode-active");
+                toolbar.classList.add("hidden");
+                addWrapper.classList.add("hidden");
+                toggleBtn.classList.remove("bg-terracota", "text-white");
+                toggleBtn.classList.add("bg-lino", "text-marron");
+                editControls.forEach(el => {
+                    el.classList.add("hidden");
+                    el.classList.remove("flex");
+                });
+            }
+        }
+
+        // Subir foto de Portada o Sobre Ana
+        async function handleSingleImageUpload(event, target) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const compressedBase64 = await compressImageFile(file, 1100, 0.84);
+                if (target === "hero") {
+                    storeData.heroImage = compressedBase64;
+                } else if (target === "about") {
+                    storeData.aboutImage = compressedBase64;
+                }
+                saveStoreData();
+                renderSiteContent();
+            } catch (err) {
+                showToast("Hubo un problema al procesar la imagen.");
+            }
+        }
+
+        /**
+         * EDITOR DE PRODUCTO INDIVIDUAL (MÚLTIPLES FOTOS, TÍTULO, PRECIO)
+         */
+        function openProductEditor(productId) {
+            const product = storeData.products.find(p => p.id === productId);
+            if (!product) return;
+
+            document.getElementById("edit-prod-id").value = product.id;
+            document.getElementById("edit-prod-title").value = product.title;
+            document.getElementById("edit-prod-price").value = product.price;
+            document.getElementById("edit-prod-category").value = product.category;
+            document.getElementById("edit-prod-desc").value = product.desc;
+            
+            editingProductImages = [...(product.images || [])];
+            renderEditorPhotosPreview();
+
+            const editorModal = document.getElementById("product-editor-modal");
+            editorModal.classList.remove("hidden");
+            editorModal.classList.add("flex");
+        }
+
+        function closeEditorModal() {
+            const editorModal = document.getElementById("product-editor-modal");
+            editorModal.classList.add("hidden");
+            editorModal.classList.remove("flex");
+        }
+
+        function renderEditorPhotosPreview() {
+            const container = document.getElementById("edit-photos-preview");
+            document.getElementById("edit-photo-count").textContent = editingProductImages.length;
+            container.innerHTML = "";
+
+            editingProductImages.forEach((imgSrc, index) => {
+                const div = document.createElement("div");
+                div.className = "relative aspect-square rounded-xl overflow-hidden border border-marron/20 bg-white group";
+                div.innerHTML = `
+                    <img src="${imgSrc}" class="w-full h-full object-cover">
+                    ${index === 0 ? '<span class="absolute bottom-1 left-1 bg-salvia text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Principal</span>' : ''}
+                    <button type="button" onclick="removeEditingPhoto(${index})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-terracota text-white text-xs flex items-center justify-center shadow" title="Quitar foto">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function handleProductPhotosUpload(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+
+            for (const file of files) {
+                const compressed = await compressImageFile(file, 900, 0.82);
+                editingProductImages.push(compressed);
+            }
+            renderEditorPhotosPreview();
+            event.target.value = "";
+        }
+
+        function removeEditingPhoto(index) {
+            editingProductImages.splice(index, 1);
+            renderEditorPhotosPreview();
+        }
+
+        document.getElementById("product-editor-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = document.getElementById("edit-prod-id").value;
+            const prodIndex = storeData.products.findIndex(p => p.id === id);
+
+            if (prodIndex !== -1) {
+                storeData.products[prodIndex] = {
+                    ...storeData.products[prodIndex],
+                    title: document.getElementById("edit-prod-title").value.trim(),
+                    price: document.getElementById("edit-prod-price").value.trim(),
+                    category: document.getElementById("edit-prod-category").value,
+                    desc: document.getElementById("edit-prod-desc").value.trim(),
+                    images: editingProductImages.length > 0 
+                        ? editingProductImages 
+                        : ["https://placehold.co/600x600/FDFBF7/D47A6A?text=Ana+Crochet"]
+                };
+                saveStoreData();
+                renderProducts();
+                closeEditorModal();
+            }
+        });
+
+        function addNewProduct() {
+            const newId = "prod-" + Date.now();
+            const newProd = {
+                id: newId,
+                title: "Nuevo Amigurumi o Bolso",
+                price: "$50.000",
+                category: "amigurumis",
+                desc: "Tejido a mano con hilo de algodón suave. Personalizable en los colores que prefieras.",
+                images: ["https://placehold.co/600x600/F5EFE6/D47A6A?text=Sube+tu+Foto"]
+            };
+            storeData.products.unshift(newProd);
+            saveStoreData();
+            renderProducts();
+            openProductEditor(newId);
+        }
+
+        function deleteCurrentProduct() {
+            const id = document.getElementById("edit-prod-id").value;
+            storeData.products = storeData.products.filter(p => p.id !== id);
+            saveStoreData();
+            renderProducts();
+            closeEditorModal();
+            showToast("Producto eliminado del catálogo.");
+        }
+
+        function resetAllChanges() {
+            localStorage.removeItem(STORAGE_KEY);
+            storeData = JSON.parse(JSON.stringify(defaultData));
+            renderSiteContent();
+            showToast("Se restauraron las imágenes y textos originales.");
+        }
+
+        /**
+         * EXPORTAR ARCHIVO HTML CON LAS FOTOS REALES YA INCRUSTADAS
+         */
+        function exportUpdatedHTML() {
+            // Clonamos el documento actual para generar un archivo limpio listo para subir a internet
+            const cloneDoc = document.documentElement.cloneNode(true);
+            
+            // Desactivar clases visuales de edición en el clon exportado
+            cloneDoc.querySelector("body").classList.remove("edit-mode-active");
+            const toolbar = cloneDoc.querySelector("#edit-toolbar");
+            if (toolbar) toolbar.classList.add("hidden");
+            const addWrapper = cloneDoc.querySelector("#add-product-wrapper");
+            if (addWrapper) addWrapper.classList.add("hidden");
+            cloneDoc.querySelectorAll(".edit-only-control").forEach(el => {
+                el.classList.add("hidden");
+                el.classList.remove("flex");
+            });
+
+            // Reemplazar defaultData en el script del clon con los datos actuales de Ana
+            const scripts = cloneDoc.querySelectorAll("script");
+            scripts.forEach(s => {
+                if (s.textContent.includes("const defaultData =")) {
+                    s.textContent = s.textContent.replace(
+                        /const defaultData = [\s\S]*?;\s*\/\/ Cargar estado guardado/,
+                        `const defaultData = ${JSON.stringify(storeData, null, 4)};\n\n        // Cargar estado guardado`
+                    );
+                }
+            });
+
+            const finalHTML = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+            const blob = new Blob([finalHTML], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "index.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("¡Archivo index.html descargado con tus fotos reales!");
+        }
+
+        /**
+         * MODAL DE VISTA RÁPIDA CON GALERÍA DE MÚLTIPLES FOTOS
+         */
+        const modal = document.getElementById("product-modal");
+        const modalMainImg = document.getElementById("modal-main-img");
+        const modalThumbnails = document.getElementById("modal-thumbnails");
+        const modalTitle = document.getElementById("modal-title");
+        const modalPrice = document.getElementById("modal-price");
+        const modalDesc = document.getElementById("modal-desc");
+        const modalCategory = document.getElementById("modal-category");
+        const modalWhatsappBtn = document.getElementById("modal-whatsapp-btn");
+
+        function openProductModal(productId) {
+            const product = storeData.products.find(p => p.id === productId);
+            if (!product) return;
+
+            modalTitle.textContent = product.title;
+            modalPrice.textContent = product.price;
+            modalDesc.textContent = product.desc;
+            modalCategory.textContent = getCategoryLabel(product.category);
+
+            const photos = (product.images && product.images.length > 0) 
+                ? product.images 
+                : ["https://placehold.co/600x600/FDFBF7/D47A6A?text=Ana+Crochet"];
+
+            modalMainImg.src = photos[0];
+            modalThumbnails.innerHTML = "";
+
+            if (photos.length > 1) {
+                photos.forEach((photoSrc, idx) => {
+                    const thumbBtn = document.createElement("button");
+                    thumbBtn.type = "button";
+                    thumbBtn.className = `w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition ${idx === 0 ? 'border-terracota scale-105' : 'border-transparent opacity-75 hover:opacity-100'}`;
+                    thumbBtn.innerHTML = `<img src="${photoSrc}" class="w-full h-full object-cover">`;
+                    thumbBtn.onclick = () => {
+                        modalMainImg.src = photoSrc;
+                        modalThumbnails.querySelectorAll("button").forEach(b => {
+                            b.classList.remove("border-terracota", "scale-105");
+                            b.classList.add("border-transparent", "opacity-75");
+                        });
+                        thumbBtn.classList.add("border-terracota", "scale-105");
+                        thumbBtn.classList.remove("border-transparent", "opacity-75");
+                    };
+                    modalThumbnails.appendChild(thumbBtn);
+                });
+            }
+
+            modalWhatsappBtn.onclick = () => orderViaWhatsApp(product.title, product.price);
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeProductModal() {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.style.overflow = "";
+        }
+
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeProductModal();
+        });
+
+        /**
+         * MENÚ MÓVIL Y FILTROS
+         */
+        const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+        const mobileMenu = document.getElementById("mobile-menu");
+
+        mobileMenuBtn.addEventListener("click", () => {
+            mobileMenu.classList.toggle("hidden");
+        });
+
+        mobileMenu.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+        });
+
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        filterButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                filterButtons.forEach(b => {
+                    b.classList.remove("bg-terracota", "text-white", "stitch-btn");
+                    b.classList.add("bg-crema", "text-marron", "border", "border-terracota/30");
+                });
+                btn.classList.remove("bg-crema", "text-marron", "border", "border-terracota/30");
+                btn.classList.add("bg-terracota", "text-white", "stitch-btn");
+
+                currentFilter = btn.getAttribute("data-filter");
+                renderProducts();
+            });
+        });
+
+        /**
+         * ENLACE DIRECTO A WHATSAPP (+57 317 484 8302)
+         */
+        function orderViaWhatsApp(productName, price) {
+            let text = `¡Hola Ana Crochet! 🧶 Me encantó la pieza *"${productName}"*`;
+            if (price) text += ` (${price})`;
+            text += `. ¿Me podrías dar información sobre disponibilidad y tiempos de entrega?`;
+            
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+            window.open(url, "_blank");
+        }
+
+        /**
+         * FORMULARIO DE PEDIDOS PERSONALIZADOS
+         */
+        let selectedColorPalette = "Crema y Terracota";
+        const colorChips = document.querySelectorAll(".color-chip");
+
+        colorChips.forEach(chip => {
+            chip.addEventListener("click", () => {
+                colorChips.forEach(c => {
+                    c.classList.remove("border-2", "border-terracota");
+                    c.classList.add("border", "border-marron/20");
+                });
+                chip.classList.remove("border", "border-marron/20");
+                chip.classList.add("border-2", "border-terracota");
+                selectedColorPalette = chip.getAttribute("data-color");
+            });
+        });
+
+        const customForm = document.getElementById("custom-order-form");
+        const formFeedback = document.getElementById("form-feedback");
+
+        customForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = document.getElementById("client-name").value.trim();
+            const type = document.getElementById("piece-type").value;
+            const details = document.getElementById("order-details").value.trim();
+
+            const message = `¡Hola Ana Crochet! 🧶 Soy *${name}* y quiero cotizar un encargo personalizado:\n\n` +
+                            `✨ *Pieza:* ${type}\n` +
+                            `🎨 *Colores:* ${selectedColorPalette}\n` +
+                            `📝 *Detalles:* ${details}`;
+
+            formFeedback.classList.remove("hidden");
+            
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(url, "_blank");
+        });
+
+        /**
+         * ANIMACIÓN DE HILO SVG AL HACER SCROLL
+         */
+        const scrollYarnPath = document.getElementById("scroll-yarn-path");
+        if (scrollYarnPath) {
+            const pathLength = scrollYarnPath.getTotalLength();
+            scrollYarnPath.style.strokeDasharray = pathLength;
+            scrollYarnPath.style.strokeDashoffset = pathLength;
+
+            window.addEventListener("scroll", () => {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollPercent = Math.min(Math.max(scrollTop / (docHeight * 0.45), 0), 1);
+                scrollYarnPath.style.strokeDashoffset = pathLength * (1 - scrollPercent);
+            });
+        }
+
+        /**
+         * INICIALIZACIÓN AL CARGAR LA PÁGINA + HEBRA INTERACTIVA EN CURSOR
+         */
+        window.onload = function() {
+            renderSiteContent();
+
+            const canvas = document.getElementById("yarn-cursor-canvas");
+            const ctx = canvas.getContext("2d");
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener("resize", () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const points = [];
+            const numPoints = 18;
+            let mouse = { x: width / 2, y: height / 2, active: false };
+
+            for (let i = 0; i < numPoints; i++) {
+                points.push({ x: mouse.x, y: mouse.y });
+            }
+
+            window.addEventListener("mousemove", (e) => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+                mouse.active = true;
+            });
+
+            function animateYarn() {
+                ctx.clearRect(0, 0, width, height);
+
+                if (mouse.active && width > 768) {
+                    points[0].x += (mouse.x - points[0].x) * 0.28;
+                    points[0].y += (mouse.y - points[0].y) * 0.28;
+
+                    for (let i = 1; i < numPoints; i++) {
+                        points[i].x += (points[i - 1].x - points[i].x) * 0.35;
+                        points[i].y += (points[i - 1].y - points[i].y) * 0.35 + 0.4;
+                    }
+
+                    ctx.beginPath();
+                    ctx.moveTo(points[0].x, points[0].y);
+                    for (let i = 1; i < numPoints - 1; i++) {
+                        const xc = (points[i].x + points[i + 1].x) / 2;
+                        const yc = (points[i].y + points[i + 1].y) / 2;
+                        ctx.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
+                    }
+                    ctx.strokeStyle = "rgba(212, 122, 106, 0.32)";
+                    ctx.lineWidth = 2.5;
+                    ctx.lineCap = "round";
+                    ctx.stroke();
+                }
+
+                requestAnimationFrame(animateYarn);
+            }
+
+            animateYarn();
+        };
+    </script>
+</body>
+</html>
